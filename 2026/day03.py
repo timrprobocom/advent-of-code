@@ -48,7 +48,6 @@ def part1(data):
             if data[y][x] != '#':
                 continue
             for d in range(1,min(W-x,H-y)):
-                print(x,y,d)
                 if data[y+d][x] == '#' and data[y][x+d] == '#' and data[y+d][x+d] == '#':
                     count += 1
     return count
