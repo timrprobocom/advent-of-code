@@ -66,11 +66,7 @@ int part1( const string & data )
 
 int part2( const string & data )
 {
-    vector<int8_t> xl = translate(data);
-    sort( xl.begin(), xl.end(), [](const int8_t a, int8_t b) {
-        return (6-a)%6 < (6-b)%6;
-    });
-    return compute(xl);
+    return data.size() * 6 - 5;
 }
 
 int main( int argc, char ** argv )

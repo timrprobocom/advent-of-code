@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"slices"
 
 	"aoc/tools"
 	_ "embed"
@@ -55,11 +54,7 @@ func part1(data string) int {
 }
 
 func part2(data string) int {
-	xl := translate(data)
-	slices.SortFunc( xl, func(a, b int8) int {
-		return int((6-a)%6 - (6-b)%6)
-	})
-	return compute(xl)
+	return len(data) * 6 - 5
 }
 
 func main() {

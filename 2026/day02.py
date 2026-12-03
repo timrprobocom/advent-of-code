@@ -33,11 +33,9 @@ def part1(data):
     xl = translate(data)
     return compute(xl)
 
+# This works for any string that contains all 5 characters.
 def part2(data):
-    xl = translate(data)
-    # 0 1 2 3 4 5 should sort 0 5 4 3 2 1
-    xl.sort( key=lambda k: (6-k) % 6)
-    return compute(xl)
+    return len(data)*6-5
     
 if TEST:
     for s in test1:
