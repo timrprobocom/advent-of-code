@@ -39,27 +39,30 @@ else:
     data = open(day+'.txt').read()
 data = data.splitlines()
 
+def translate(data):
+    grid = set()
+    for y,row in enumerate(data):
+        for x,c in enumerate(row):
+            if c == '#':
+                grid.add((x,y))
+    return grid
+
+
 def part1(data):
-    H = len(data)
-    W = len(data[0])
     count = 0
     for y in range(H):
         for x in range(W):
-            if data[y][x] != '#':
-                continue
-            for d in range(1,min(W-x,H-y)):
-                if data[y+d][x] == '#' and data[y][x+d] == '#' and data[y+d][x+d] == '#':
-                    count += 1
+            if (x,y) in data:
+                for d in range(1,min(W-x,H-y)):
+                    count += (x,y+d) in data and (x+d,y) in data and (x+d,y+d) in data
     return count
 
 def part2(data):
-    H = len(data)
-    W = len(data[0])
     count = 0
     # So, now we can have dx and dy differ.
     for y in range(H):
         for x in range(W):
-            if data[y][x] != '#':
+            if (x,y) not in data:
                 continue
             for dy in range(0, H-y):
                 for dx in range(1, W-x):
@@ -69,10 +72,11 @@ def part2(data):
                     dx1, dy1 = x+dx, y+dy
                     dx2, dy2 = x-dy, y+dx
                     dx3, dy3 = x+dx-dy, y+dx+dy
-                    if dx2 in range(W) and dy2 in range(H) and dx3 in range(W) and dy3 in range(H):
-                        if data[dy1][dx1] == '#' and data[dy2][dx2] == '#' and data[dy3][dx3] == '#':
-                            count += 1
+                    count += (dx1,dy1) in data and (dx2,dy2) in data and (dx3,dy3) in data
     return count
     
-print("Part 1:", part1(data))
-print("Part 2:", part2(data))
+W = len(data[0])
+H = len(data)
+grid = translate(data)
+print("Part 1:", part1(grid))
+print("Part 2:", part2(grid))
