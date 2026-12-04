@@ -79,8 +79,10 @@ func main() {
 
 		var gather [][]string
 		var times []time.Duration
+		found := 0
 		for _, lang := range []string{".py", ".cpp", ".go"} {
 			if _, err := os.Stat(fn + lang); err == nil {
+				found ++
 				print(names[lang]+"\r")
 				prep(fn, lang)
 				s, elapsed := run(fn, lang)
@@ -92,7 +94,7 @@ func main() {
 			}
 		}
 
-		if len(gather) == 0 {
+		if found == 0 {
 			continue
 		}
 
