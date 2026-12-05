@@ -18,35 +18,35 @@ var test = `
 //go:embed day05.txt
 var live string
 
-type StringSet map[string]bool 
+type StringSet map[string]bool
 
 func ival(c byte) int64 {
-	return int64(c-'0')
+	return int64(c - '0')
 }
 
-func execute( acc string, btn string ) string {
-	btn = btn[1:len(btn)-1]
+func execute(acc string, btn string) string {
+	btn = btn[1 : len(btn)-1]
 	out := ""
 	if len(btn) == 1 {
-        if acc == "0" {
-            out = btn
-        } else {
-            out = acc + btn
+		if acc == "0" {
+			out = btn
+		} else {
+			out = acc + btn
 		}
-    } else if btn == "bksp" {
-        if len(acc) > 1 {
-            out = acc[:len(acc)-1]
-        } else {
-            out = "0"
+	} else if btn == "bksp" {
+		if len(acc) > 1 {
+			out = acc[:len(acc)-1]
+		} else {
+			out = "0"
 		}
-    } else if btn == "oct" {
-	    out = strconv.FormatInt(tools.StrToInt64(acc),8)
-    } else if btn[0] == '*' {
-        out = strconv.FormatInt(tools.StrToInt64(acc) * ival(btn[1]), 10)
-    } else if btn[0] == '/' {
-        out = strconv.FormatInt(tools.StrToInt64(acc) / ival(btn[1]), 10)
-    } else if btn[1:3] == "->" {
-        out = strings.ReplaceAll(acc, btn[0:1], btn[3:4])
+	} else if btn == "oct" {
+		out = strconv.FormatInt(tools.StrToInt64(acc), 8)
+	} else if btn[0] == '*' {
+		out = strconv.FormatInt(tools.StrToInt64(acc)*ival(btn[1]), 10)
+	} else if btn[0] == '/' {
+		out = strconv.FormatInt(tools.StrToInt64(acc)/ival(btn[1]), 10)
+	} else if btn[1:3] == "->" {
+		out = strings.ReplaceAll(acc, btn[0:1], btn[3:4])
 	} else {
 		fmt.Println("WHAT???", btn)
 	}
@@ -56,40 +56,40 @@ func execute( acc string, btn string ) string {
 	return out
 }
 
-func cycle( acc string, data []string ) StringSet {
-    keep := make(StringSet)
-	for _,btn := range data {
-        res := execute(acc, btn)
-        keep[res] = true
+func cycle(acc string, data []string) StringSet {
+	keep := make(StringSet)
+	for _, btn := range data {
+		res := execute(acc, btn)
+		keep[res] = true
 	}
-    return keep
+	return keep
 }
 
 // It only takes 11 cycles for my input, 15 for the test input.
 
-func doall( data [] string, n int ) StringSet {
+func doall(data []string, n int) StringSet {
 	keep := make(StringSet)
 	last := make(StringSet)
 	keep["0"] = true
 	last["0"] = true
-    for range n {
-        nxt := make(StringSet)
-        for val := range last {
-			for item := range cycle( val, data ) {
+	for range n {
+		nxt := make(StringSet)
+		for val := range last {
+			for item := range cycle(val, data) {
 				nxt[item] = true
 			}
 		}
-        if len(nxt) == len(last) {
-            break
+		if len(nxt) == len(last) {
+			break
 		}
-        last = nxt
-		for item := range(last) {
+		last = nxt
+		for item := range last {
 			keep[item] = true
 		}
 	}
-    return keep
+	return keep
 }
-            
+
 func part1(data []string) int {
 	many := doall(data, 3)
 	sum := 0
