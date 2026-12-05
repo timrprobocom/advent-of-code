@@ -341,6 +341,15 @@ func Intersect[T comparable](m1 map[T]bool, m2 map[T]bool) map[T]bool {
 	return newx
 }
 
+// Set union..
+
+func UnionTo [T comparable](m1 map[T]bool, m2 map[T]bool) map[T]bool {
+	for k := range m2 {
+		m1[k] = true
+	}
+	return m1
+}
+
 // Python map tools.
 
 /*
