@@ -33,31 +33,31 @@ type Grid = map[string]map[string]complex128
 
 func makec(s string) complex128 {
 	parts := strings.Split(s, ",")
-	return complex(float64(tools.StrToInt(parts[0])),float64(tools.StrToInt(parts[1])))
+	return complex(float64(tools.StrToInt(parts[0])), float64(tools.StrToInt(parts[1])))
 }
 
 // Gaussian elimination.
 
 var epsilon = 1e-9
 
-func nonzero( v complex128 ) bool {
+func nonzero(v complex128) bool {
 	return cmplx.Abs(v) > epsilon
 }
 
-func elim( a map[string]complex128, b map[string]complex128, p string ) {
-    f := a[p]
-    if nonzero(f) {
-        for k := range b {
-            a[k] -= f * b[k]
+func elim(a map[string]complex128, b map[string]complex128, p string) {
+	f := a[p]
+	if nonzero(f) {
+		for k := range b {
+			a[k] -= f * b[k]
 		}
 	}
 }
 
 func gaussian(data []string) Grid {
-    rows := make(Grid)
+	rows := make(Grid)
 
-    for _,line := range data {
-        // Convert each line into an equation.  Remember this.
+	for _, line := range data {
+		// Convert each line into an equation.  Remember this.
 
 		parts := strings.Fields(line)
 		row := make(map[string]complex128)
@@ -75,37 +75,37 @@ func gaussian(data []string) Grid {
 			row[""] = 0i
 		}
 
-        // Reduce.
+		// Reduce.
 
-        for p, pr := range rows {
-            elim(row, pr, p)
+		for p, pr := range rows {
+			elim(row, pr, p)
 		}
 
-        // Pick the first match to reduce again.
+		// Pick the first match to reduce again.
 		p := ""
-		for k,v := range row {
+		for k, v := range row {
 			if len(k) > 0 && nonzero(v) {
 				p = k
 				break
 			}
 		}
-        if len(p) > 0 {
-            c := row[p]
-            for k := range row {
-                row[k] /= c
+		if len(p) > 0 {
+			c := row[p]
+			for k := range row {
+				row[k] /= c
 			}
-            for _,o := range rows {
-                elim(o, row, p)
+			for _, o := range rows {
+				elim(o, row, p)
 			}
-            rows[p] = row
+			rows[p] = row
 		}
 	}
-    return rows
+	return rows
 }
 
-func part1(rows Grid, look string) (int,int) {
-    pt := rows[look][""]
-	return int(real(pt)),int(imag(pt))
+func part1(rows Grid, look string) (int, int) {
+	pt := rows[look][""]
+	return int(real(pt)), int(imag(pt))
 }
 
 func main() {
@@ -114,11 +114,10 @@ func main() {
 
 	rows := gaussian(strings.Split(strings.TrimSpace(input), "\n"))
 
-	p1,p2 := part1(rows, "SHOVEL")
-	fmt.Printf("Part 1: (%d, %d)\n", p1, p2 )
-	if ! TEST {
-		p1,p2 = part1(rows, "X")
-		fmt.Printf("Part 2: (%d, %d)\n", p1, p2 )
+	p1, p2 := part1(rows, "SHOVEL")
+	fmt.Printf("Part 1: (%d, %d)\n", p1, p2)
+	if !TEST {
+		p1, p2 = part1(rows, "X")
+		fmt.Printf("Part 2: (%d, %d)\n", p1, p2)
 	}
 }
-
