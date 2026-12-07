@@ -156,3 +156,19 @@ bool is_in(T ele, std::vector<T> coll)
 {
     return std::find(coll.begin(), coll.end(), ele) != coll.end();
 }
+
+// Newton-Raphson square root.
+
+template<typename T>
+T isqrt(T n) {
+    if (n < 2) return n;
+
+    T x = n;
+    T y = (x + 1) / 2;
+
+    while (y < x) {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    return x;
+}
