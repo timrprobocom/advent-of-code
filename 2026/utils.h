@@ -140,7 +140,7 @@ std::string file_contents(const char *name)
 }
 
 template <typename T>
-bool between(int low, T val, int hi)
+bool between(T low, T val, T hi)
 {
     return (low <= val) && (val < hi);
 }
