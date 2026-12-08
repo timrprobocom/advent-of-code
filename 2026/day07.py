@@ -25,6 +25,25 @@ else:
 data = data.splitlines()
 
 
+def printrows(rows):
+    # Extract all keys.
+    keys = set()
+    for k,v in rows.items():
+        keys.add(k)
+        keys |= set(v)
+    keys = sorted(keys)
+    print("      ",end='')
+    for k in keys:
+        print("%6.6s" % k, end='')
+    print()
+    for base,row in rows.items():
+        print("%6.6s" % base, end='')
+        for k in keys:
+            if k in row:
+                print("%6.1f" % row[k].real, end='' )
+            else:
+                print("      ", end='')
+        print()
     
 # This sucks.  X is the same as CD.  CD is the same as TGKW.
 #
