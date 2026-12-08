@@ -424,3 +424,20 @@ func Gotoxy(x, y int) {
 func Cls() {
     print( "\033[2J\033[0;0H" )
 }
+
+// Newton-Raphson square root.
+
+func Isqrt[T Number](n T) T {
+    if n < 2 {
+		return n
+	}
+
+    var x T = n
+    var y T = (x + 1) / 2
+
+	for y < x {
+        x = y
+        y = (x + n / x) / 2
+    }
+    return x
+}
