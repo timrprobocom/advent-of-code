@@ -87,7 +87,7 @@ Grid gaussian( const StringVector & data )
 
         // Reduce.
 
-        for( auto kv : rows )
+        for( auto & kv : rows )
         {
             elim( row, kv.second, kv.first );
         }
