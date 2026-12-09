@@ -70,11 +70,14 @@ shapes = {
     "BL": "7",
 }
 
+def printgrid( grid ):
+    for row in grid:
+        print(''.join(row))
+    print()
+
 def part1( grid ):
     if DEBUG:
-        for row in grid:
-            print(''.join(row))
-        print()
+        printgrid(grid)
 
     # Construct a list of empty spots.
 
@@ -124,20 +127,23 @@ def part1( grid ):
             break
         possible = nextpos
 
+    if DEBUG:
+        printgrid(grid)
+
     return timecost(grid)
 
 directions = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
-def part2(grid):
+pipes = {
+    "|": ((0, -1), (0, 1)),
+    "-": ((-1, 0), (1, 0)),
+    "F": ((0, 1), (1, 0)),
+    "7": ((0, 1), (-1, 0)),
+    "L": ((0, -1), (1, 0)),
+    "J": ((0, -1), (-1, 0)),
+}
 
-    pipes = {
-        "|": ((0, -1), (0, 1)),
-        "-": ((-1, 0), (1, 0)),
-        "F": ((0, 1), (1, 0)),
-        "7": ((0, 1), (-1, 0)),
-        "L": ((0, -1), (1, 0)),
-        "J": ((0, -1), (-1, 0)),
-    }
+def part2(grid):
 
     # Find all the non-blocked cells.
 
