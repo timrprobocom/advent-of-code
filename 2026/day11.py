@@ -54,7 +54,7 @@ def part1(code):
 # Start with the range [2026,2026]
 # The +/- commands tweak the range directly.
 
-# This returns a set of ranges.
+# This returns either 1 or 2 ranges.
 
 def backwards( line, rng ):
     words = line.split()
@@ -68,11 +68,12 @@ def backwards( line, rng ):
         start2 = int(words[2]) - end
         end2 = int(words[2]) - start
 
-    # For a non-conditional, we just modify the range.
+    # For a non-conditional, we just return the modified range.
 
     output = set()
     if len(words) > 5:
-        # Conditional.  We end up with two ranges, one if yes, one if no.
+        # Conditional.  We end up with two ranges, based in the input
+        # range (if false) and the computed range (if true)
         val = int(words[8])
         if words[7] == "<":
             start = max(val, start)
