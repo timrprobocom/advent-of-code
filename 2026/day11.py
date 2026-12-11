@@ -61,12 +61,12 @@ def backwards( line, rng ):
     start, end = rng
     if words[3] == "+":
         val = int(words[4])
-        start2 = start - int(words[4])
-        end2 = end - int(words[4])
+        start2 = start - val
+        end2 = end - val
     else:
         val = int(words[2])
-        start2 = int(words[2]) - end
-        end2 = int(words[2]) - start
+        start2 = val - end
+        end2 = val - start
 
     # For a non-conditional, we just return the modified range.
 
