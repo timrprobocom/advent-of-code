@@ -25,6 +25,7 @@ if TEST:
     data = test
 else:
     data = open(day+'.txt').read()
+
 data = data.splitlines()
 WIDTH = len(data[0])
 HEIGHT = len(data)
@@ -90,6 +91,8 @@ def part1( grid ):
     while True:
         nextpos = []
 
+        # For each open cell:
+
         for x,y in possible:
             required = ""
             blocked = ""
@@ -112,6 +115,7 @@ def part1( grid ):
                 grid[y][x] = shapes[required]
 
             # If there are exactly two blocks, connect the other two.
+
             elif len(blocked) == 2:
                 nxt = ''
                 for c,_,_,_ in neighbors:
@@ -120,11 +124,13 @@ def part1( grid ):
                 grid[y][x] = shapes[nxt]
 
             # Otherwise, leave it for next time.
+
             else:
                 nextpos.append((x, y))
 
         if len(nextpos) == len(possible):
             break
+
         possible = nextpos
 
     if DEBUG:
@@ -145,7 +151,7 @@ pipes = {
 
 def part2(grid):
 
-    # Find all the non-blocked cells.
+    # Find all the unblocked cells.
 
     cells = {
         (x, y)
@@ -156,7 +162,7 @@ def part2(grid):
 
     n = len(cells)
 
-    # Enumerate allowed connections for each cell.
+    # Enumerate the open cells surrounding each cell.
 
     allowed = {}
     for x, y in cells:
@@ -166,7 +172,7 @@ def part2(grid):
             if (x + dx, y + dy) in cells
         }
 
-    # Enumerate required connections for each cell.
+    # Enumerate the required connections for each cell.
 
     forced = {p: set() for p in cells}
 
@@ -177,7 +183,6 @@ def part2(grid):
     size = {p: 1 for p in cells}
 
     todo = deque(cells)
-    trail = []
 
     # Forbid a connection from p to q.
 
@@ -186,7 +191,6 @@ def part2(grid):
             allowed[p].remove(q)
             allowed[q].remove(p)
 
-            trail.append(("off", p, q))
             todo.extend((p, q))
 
     # Force a connection between p and q.
@@ -201,58 +205,20 @@ def part2(grid):
             # Merge the two paths.
             s, t = size[p], size[q]
 
-            trail.append(("merge", a, b, p, q, s, t))
-
             end[a], end[b] = b, a
             size[a] = size[b] = s + t
 
         forced[p].add(q)
         forced[q].add(p)
 
-        trail.append(("on", p, q))
         todo.extend((p, q))
 
         if a != q and size[a] < n:
             if b in allowed[a] and b not in forced[a]:
                 forbid(a, b)
 
-    def propagate(todo):
-        while todo:
-            p = todo.popleft()
 
-            if len(forced[p]) == 2:
-                for q in allowed[p] - forced[p]:
-                    forbid(p, q)
-
-            elif len(allowed[p]) == 2:
-                for q in allowed[p] - forced[p]:
-                    force(p, q)
-
-    # This is a very clever backtrack/undo scheme.
-    # I didn't think of this.
-
-    def rollback(mark):
-        todo.clear()
-
-        while len(trail) > mark:
-            action, *args = trail.pop()
-
-            if action == "on":
-                p, q = args
-                forced[p].remove(q)
-                forced[q].remove(p)
-
-            elif action == "off":
-                p, q = args
-                allowed[p].add(q)
-                allowed[q].add(p)
-
-            elif action == "merge":
-                a, b, p, q, s, t = args
-                end[a], end[b] = p, q
-                size[a], size[b] = s, t
-
-    # Do one runthrough of the grid.
+    # Do one runthrough of the grid.  One is enough.
 
     for x, y in cells:
         c = grid[y][x]
@@ -270,55 +236,25 @@ def part2(grid):
             for q in allowed[p] - wanted:
                 forbid(p, q)
 
-    propagate(todo)
+    while todo:
+        p = todo.popleft()
 
-    # If deduction alone isn't sufficient, try connections and
-    # backtrack whenever a contradiction is discovered.
-
-    stack = []
-
-    while True:
-        # Pick the tile with the fewest possible remaining shapes.
-
-        p = min(
-            (p for p in cells if len(forced[p]) < 2),
-            key=lambda p: math.comb(
-                len(allowed[p]) - len(forced[p]),
-                2 - len(forced[p]),
-            ),
-            default=None
-        )
-
-        if p is None:
-            break
-
-        q = min(allowed[p] - forced[p])
-
-        stack.append((len(trail), p, q, False))
-
-        while stack:
-            mark, p, q, tried = stack.pop()
-
-            rollback(mark)
-
-            if not tried:
-                stack.append((mark, p, q, True))
-                force(p, q)
-            else:
+        if len(forced[p]) == 2:
+            for q in allowed[p] - forced[p]:
                 forbid(p, q)
 
-            propagate()
-            break
+        elif len(allowed[p]) == 2:
+            for q in allowed[p] - forced[p]:
+                force(p, q)
 
-        else:
-            raise ValueError("No single loop exists")
-
-    # Convert the required connections back into trace characters.
+    # Map deltas to characters.
 
     reverse = {
         frozenset(dirs): c
         for c, dirs in pipes.items()
     }
+
+    # Convert the forces connections from deltas back into trace characters.
 
     for x, y in cells:
         grid[y][x] = reverse[frozenset(
