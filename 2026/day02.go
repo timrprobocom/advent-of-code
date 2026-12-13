@@ -18,7 +18,7 @@ groovyyoyo`[1:]
 //go:embed day02.txt
 var live string
 
-var xlate = map[byte]int8 {
+var xlate = map[byte]int8{
 	'r': 0,
 	'o': 1,
 	'y': 2,
@@ -27,7 +27,7 @@ var xlate = map[byte]int8 {
 	'v': 5,
 }
 
-func translate( s string ) []int8 {
+func translate(s string) []int8 {
 	out := make([]int8, len(s))
 	for i := range len(s) {
 		out[i] = xlate[s[i]]
@@ -35,11 +35,11 @@ func translate( s string ) []int8 {
 	return out
 }
 
-func compute( xl []int8 ) int {
-    pt := 0
-	for _,i := range xl {
+func compute(xl []int8) int {
+	pt := 0
+	for _, i := range xl {
 		pos := int8(pt % 6)
-		if( i <= pos ) {
+		if i <= pos {
 			pt += int(6 - (pos - i))
 		} else {
 			pt += int(i - pos)
@@ -54,7 +54,7 @@ func part1(data string) int {
 }
 
 func part2(data string) int {
-	return len(data) * 6 - 5
+	return len(data)*6 - 5
 }
 
 func main() {

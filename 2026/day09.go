@@ -67,10 +67,10 @@ type Neighbor struct {
 }
 
 var neighbors = []Neighbor{
-	{'T', Point{ 0, -1}, "|F7"},
-	{'B', Point{ 0,  1}, "|LJ"},
-	{'L', Point{-1, 0},  "-FL"},
-	{'R', Point{ 1, 0},  "-J7"},
+	{'T', Point{0, -1}, "|F7"},
+	{'B', Point{0, 1}, "|LJ"},
+	{'L', Point{-1, 0}, "-FL"},
+	{'R', Point{1, 0}, "-J7"},
 }
 
 var shapes = map[string]byte{
@@ -83,7 +83,6 @@ var shapes = map[string]byte{
 }
 
 var directions = []Point{{0, 1}, {1, 0}, {0, -1}, {-1, 0}}
-
 
 var pipes = map[byte][2]Point{
 	'|': [2]Point{{0, -1}, {0, 1}},

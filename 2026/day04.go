@@ -41,7 +41,7 @@ var live string
 func onerow(row string) string {
 	must := []byte{}
 	for clen := 1; clen <= len(row); clen++ {
-		must = tools.Repeat( byte('?'), clen )
+		must = tools.Repeat(byte('?'), clen)
 		fail := false
 		for i := range len(row) {
 			c := row[i]
@@ -55,17 +55,16 @@ func onerow(row string) string {
 				}
 			}
 		}
-		if ! fail {
+		if !fail {
 			break
 		}
 	}
-	return strings.ReplaceAll(string(must),"?","r")
+	return strings.ReplaceAll(string(must), "?", "r")
 }
-	
 
 func part1(data []string) int {
 	sum := 0
-	for _,row := range data {
+	for _, row := range data {
 		sum += len(onerow(row))
 	}
 	return sum
@@ -73,14 +72,14 @@ func part1(data []string) int {
 
 func part2(data []string) int {
 	row := strings.Join(data, "")
-    return len(onerow(row))
+	return len(onerow(row))
 }
 
 func main() {
 	var input string
 	TEST, DEBUG, input = tools.Setup(test, live)
 
-	data := strings.Split(strings.TrimSpace(input),"\n")
+	data := strings.Split(strings.TrimSpace(input), "\n")
 
 	fmt.Println("Part 1:", part1(data))
 	fmt.Println("Part 2:", part2(data))

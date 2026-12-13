@@ -27,19 +27,20 @@ var live string
 type StringSet map[string]bool
 
 var size int
-func buildgrid( data [][]int ) [][]int {
+
+func buildgrid(data [][]int) [][]int {
 	// Map out the connx.
 
 	connx := make(map[int][]int)
-	for _,row := range data {
+	for _, row := range data {
 		a := row[0]
-		for _,b := range row[1:] {
+		for _, b := range row[1:] {
 			connx[a] = append(connx[a], b)
 			connx[b] = append(connx[b], a)
 		}
 	}
 	if DEBUG {
-		fmt.Println( connx )
+		fmt.Println(connx)
 	}
 
 	size = int(math.Sqrt(float64(len(connx))))
@@ -47,13 +48,13 @@ func buildgrid( data [][]int ) [][]int {
 	// How many in each connection set?
 
 	lengths := make(map[int][]int)
-	for k,v := range connx {
+	for k, v := range connx {
 		lengths[len(v)] = append(lengths[len(v)], k)
 	}
 	if DEBUG {
-		fmt.Println( lengths )
+		fmt.Println(lengths)
 	}
-	
+
 	// Construct a grid.
 
 	grid := make([][]int, size)
@@ -69,10 +70,10 @@ func buildgrid( data [][]int ) [][]int {
 	// Fill in the rest of the top row with 3s.
 
 	for x := 1; x < size-1; x++ {
-		for i,v := range lengths[3] {
-			if slices.Contains( connx[grid[x-1][0]], v ) {
+		for i, v := range lengths[3] {
+			if slices.Contains(connx[grid[x-1][0]], v) {
 				grid[x][0] = v
-				slices.Delete( lengths[3], i, i+1 )
+				slices.Delete(lengths[3], i, i+1)
 				break
 			}
 		}
@@ -80,10 +81,10 @@ func buildgrid( data [][]int ) [][]int {
 
 	// Fill in the top right corner.
 
-	for i,v := range lengths[2] {
-		if slices.Contains( connx[grid[size-2][0]], v ) {
+	for i, v := range lengths[2] {
+		if slices.Contains(connx[grid[size-2][0]], v) {
 			grid[size-1][0] = v
-			slices.Delete( lengths[2], i, i+1 )
+			slices.Delete(lengths[2], i, i+1)
 			break
 		}
 	}
@@ -91,28 +92,28 @@ func buildgrid( data [][]int ) [][]int {
 	// Do the rest of the rows.
 
 	for y := 1; y < size-1; y++ {
-		for i,v := range lengths[3] {
-			if slices.Contains( connx[grid[0][y-1]], v ) {
+		for i, v := range lengths[3] {
+			if slices.Contains(connx[grid[0][y-1]], v) {
 				grid[0][y] = v
-				slices.Delete( lengths[3], i, i+1 )
+				slices.Delete(lengths[3], i, i+1)
 				break
 			}
 		}
 
 		for x := 1; x < size-1; x++ {
-			for i,v := range lengths[4] {
-				if slices.Contains( connx[grid[x][y-1]], v ) {
+			for i, v := range lengths[4] {
+				if slices.Contains(connx[grid[x][y-1]], v) {
 					grid[x][y] = v
-					slices.Delete( lengths[4], i, i+1 )
+					slices.Delete(lengths[4], i, i+1)
 					break
 				}
 			}
 		}
 
-		for i,v := range lengths[3] {
-			if slices.Contains( connx[grid[size-1][y-1]], v ) {
+		for i, v := range lengths[3] {
+			if slices.Contains(connx[grid[size-1][y-1]], v) {
 				grid[size-1][y] = v
-				slices.Delete( lengths[3], i, i+1 )
+				slices.Delete(lengths[3], i, i+1)
 				break
 			}
 		}
@@ -134,29 +135,29 @@ func buildgrid( data [][]int ) [][]int {
 type Point = tools.Point
 type PointMap = map[int]Point
 
-func flip_h( points PointMap ) {
-	for k,v := range points {
-		points[k] = Point{size-v.X-1, v.Y}
+func flip_h(points PointMap) {
+	for k, v := range points {
+		points[k] = Point{size - v.X - 1, v.Y}
 	}
 }
 
-func flip_v( points PointMap ) {
-	for k,v := range points {
-		points[k] = Point{v.X, size-v.Y-1}
+func flip_v(points PointMap) {
+	for k, v := range points {
+		points[k] = Point{v.X, size - v.Y - 1}
 	}
 }
 
-func rot_cw( points PointMap ) {
-	for k,v := range points {
-		points[k] = Point{size-v.Y-1, v.X}
+func rot_cw(points PointMap) {
+	for k, v := range points {
+		points[k] = Point{size - v.Y - 1, v.X}
 	}
 }
 
-var TARGET1 = Point{47,30}
-var TARGET2 = Point{29,59}
-var TARGET3 = Point{56,35}
+var TARGET1 = Point{47, 30}
+var TARGET2 = Point{29, 59}
+var TARGET3 = Point{56, 35}
 
-func check( points PointMap ) bool {
+func check(points PointMap) bool {
 	p1 := points[1]
 	p2 := points[2]
 	p3 := points[3]
@@ -171,9 +172,9 @@ func part1(grid [][]int) int {
 
 func part2(grid [][]int) Point {
 	points := make(PointMap)
-	for y,row := range grid {
-		for x,val := range row {
-			points[val] = Point{x,y}
+	for y, row := range grid {
+		for x, val := range row {
+			points[val] = Point{x, y}
 		}
 	}
 
@@ -188,8 +189,8 @@ func part2(grid [][]int) Point {
 		fmt.Println("2026:", points[2026])
 	}
 
-	if ! check(points) {
-		for _,xlate := range []func(PointMap){ rot_cw, rot_cw, rot_cw, flip_h, rot_cw, rot_cw, rot_cw } {
+	if !check(points) {
+		for _, xlate := range []func(PointMap){rot_cw, rot_cw, rot_cw, flip_h, rot_cw, rot_cw, rot_cw} {
 			xlate(points)
 			if DEBUG {
 				fmt.Println("1:", points[1])
@@ -212,8 +213,8 @@ func main() {
 	grid := buildgrid(tools.GetPosNumbers[int](input))
 
 	fmt.Println("Part 1:", part1(grid))
-	if ! TEST {
+	if !TEST {
 		pt := part2(grid)
-		fmt.Printf("Part 2: (%d, %d)\n", pt.X, pt.Y )
+		fmt.Printf("Part 2: (%d, %d)\n", pt.X, pt.Y)
 	}
 }
