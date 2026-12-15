@@ -13,65 +13,8 @@ import (
 var DEBUG bool = false
 var TEST bool = false
 
-var test = `
-Room "T":
-
-92tt9
-2929t
-TTt2T
-ttt29
-99t9t
-
-##.##
-##..#
-..#..
-#...#
-##.##
-
-
-Room "t":
-
-t9tt9
-9t2tt
-t9t9t
-tt22t
-9tt29
-
-##.##
-##..#
-..#..
-#..##
-##.##
-
-
-Room "9":
-
-92229
-ttt9t
-t2ttt
-t9t29
-9tt9t
-
-##.##
-###.#
-..#..
-#.###
-##.##
-
-
-Room "2":
-
-92299
-222t2
-222t2
-9t222
-29229
-
-##.##
-#..##
-..#..
-##..#
-##.##`[1:]
+//go:embed day12test.txt
+var test string
 
 //go:embed day12.txt
 var live string
@@ -107,48 +50,6 @@ func parse(data string) map[byte]Grid {
 		grids[room] = grid
 	}
 	return grids
-}
-
-// Find shortest path through a maze.
-
-func bfs(grid []string) (Point, int) {
-	W := len(grid)
-	var pt Point
-	for y := range W {
-		if grid[y][0] == '.' {
-			pt = Point{0, y}
-			break
-		}
-	}
-
-	type QueueItem struct {
-		dist int
-		pt   Point
-	}
-
-	queue := []QueueItem{{0, pt}}
-	seen := make(map[Point]bool)
-	seen[pt] = true
-	for len(queue) > 0 {
-		qi := queue[0]
-		queue = queue[1:]
-		length := qi.dist + 1
-		pt := qi.pt
-		for _, d := range directions {
-			dxy := pt.Add(d)
-			if dxy.X < 0 {
-				continue
-			}
-			if !seen[dxy] && grid[dxy.Y][dxy.X] == '.' {
-				if dxy.X == W-1 || dxy.Y == 0 || dxy.Y == W-1 {
-					return dxy, length
-				}
-				seen[dxy] = true
-				queue = append(queue, QueueItem{length, dxy})
-			}
-		}
-	}
-	return Point{-1, -1}, -1
 }
 
 func move(direc byte, pt Point) Point {
