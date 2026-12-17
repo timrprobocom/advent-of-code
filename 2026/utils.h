@@ -2,6 +2,7 @@
 #include <list>
 #include <fstream>
 #include <sstream>
+#include <iostream>
 #include <string>
 
 
@@ -118,6 +119,17 @@ struct Point
     {
         return x == other.x && y == other.y;
     }
+
+    bool operator!=(const Point &other) const
+    {
+        return x != other.x || y != other.y;
+    }
+
+    friend std::ostream & operator<< (std::ostream & os, const Point & p )
+    {
+        os << "(" << p.x << "," << p.y << ")";
+        return os;
+    }
 };
 
 // There are three common ways my solutions fetch the inputs.
@@ -155,6 +167,11 @@ template <typename T>
 bool is_in(T ele, std::vector<T> coll)
 {
     return std::find(coll.begin(), coll.end(), ele) != coll.end();
+}
+
+template<typename T, typename U>
+bool contains( T & coll, U ele ) {
+    return find(coll.begin(), coll.end(), ele) != coll.end();
 }
 
 // Newton-Raphson square root.

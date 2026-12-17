@@ -4,7 +4,11 @@ ifndef windir
 O = .o
 EXE =
 CXX = g++
+ifdef DEBUG
+CPPFLAGS = --std=c++17 -g
+else
 CPPFLAGS = --std=c++17 -O2
+endif
 LIBS = -llapack
 else
 O = .obj
@@ -23,6 +27,9 @@ EXES = $(subst .cpp,$(EXE),$(subst .rs,$(EXE),$(SRCS)))
 
 %$(EXE): %.cpp utils.h
 	$(COMPILE.cpp) $(OUTPUT_OPTION) $< $(LIBS)
+
+%$(EXE): %.go tools/tools.h
+	go build $<
 
 %$(EXE): %.rs
 	rustc $<
