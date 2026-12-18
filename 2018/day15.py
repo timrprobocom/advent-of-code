@@ -1,9 +1,28 @@
 import sys
 import copy
 
-live = [line for line in sys.stdin]
+TEST = 'test' in sys.argv
+DEBUG = 'debug' in sys.argv
 
-class Unit(object):
+test = """\
+#########
+#G..G..G#
+#.......#
+#.......#
+#G..E..G#
+#.......#
+#.......#
+#G..G..G#
+#########"""
+
+if TEST:
+    data = test
+else:
+    data = open('day15.txt').read()
+
+data = data.splitlines()
+
+class Unit:
     def __init__(self,which,x,y):
         self.which = which
         self.x = x
@@ -11,16 +30,13 @@ class Unit(object):
         self.hp = 200
     def __repr__(self):
         return '(Unit=%c at %d,%d hp=%d)' % (self.which,self.x,self.y,self.hp)
-    def __cmp__(self,other):
-        if self.y < other.y:
-            return -1
-        elif self.y == other.y:
-            return self.x - other.x
-        else:
-            return 1
-
+    def __lt__(self,other):
+        if self.y == other.y:
+            return self.x < other.x
+        return self.y < other.y
 
 def makegrid(lines):
+    global units
     grid = []
     units = []
     for y,ln in enumerate(lines):
@@ -31,7 +47,6 @@ def makegrid(lines):
                 units.append( Unit( c, x, y ) )
     return grid,units
 
-
 def find( x, y ):
     for unit in units:
         if unit.x == x and unit.y == y:
@@ -40,9 +55,9 @@ def find( x, y ):
 
 def printgrid(grid):
     for row in grid:
-        print ''.join(row)
+        print( ''.join(row) )
 
-def find_attack( x, y, e ):
+def find_attack( grid, x, y, e ):
     picks = list(find(x+dx,y+dy) for dx,dy in moves if grid[y+dy][x+dx] == e)
     if picks:
         minhp = min(x.hp for x in picks)
@@ -65,7 +80,7 @@ def find_target_cells( grid, unit ):
         for path in curr:
             x,y = path[-1]
 
-            tgt = find_attack( x, y, etype )
+            tgt = find_attack( grid, x, y, etype )
             if tgt:
                 targets.append( path[1:] )
             
@@ -102,25 +117,28 @@ attack = {'E':3, 'G':3}
 #     If now adjacent
 #        Attack
 
-def do_battle():
+def do_battle(grid,units):
     rounds = 0
     all_done = False
     while any(u.which=='E' for u in units) and any(u.which=='G' for u in units):
         rounds += 1
-        print "Round", rounds
-        printgrid(grid)
         units.sort()
-        for u in units:
-            print u
+
+        if DEBUG:
+            print( "Round", rounds )
+            printgrid(grid)
+            for u in units:
+                print( u )
         remove = []
         for unit in units[:]:
             all_done = False
             if unit.hp <= 0:
                 continue
-            print "Checking unit", unit
+            if DEBUG:
+                print( "Checking unit", unit )
             etype = other[unit.which]
 
-            enemy = find_attack( unit.x, unit.y, etype )
+            enemy = find_attack( grid, unit.x, unit.y, etype )
             if not enemy:
                 # No one to attack, so go find a move to make.
 
@@ -128,7 +146,8 @@ def do_battle():
                 if not tgt:
                     continue
 
-                print "Found target", tgt
+                if DEBUG:
+                    print( "Found target", tgt )
                 top = tgt[0]
 
                 # Take a step towards tgt[0],tgt[1]
@@ -138,46 +157,49 @@ def do_battle():
                 unit.x = top[0]
                 unit.y = top[1]
 
-                enemy = find_attack( unit.x, unit.y, etype )
+                enemy = find_attack( grid, unit.x, unit.y, etype )
 
             if enemy:
                 enemy.hp -= attack[unit.which]
-                #print unit,'attacks',enemy
                 if enemy.hp <= 0:
-                    #print "Removing", enemy
                     grid[enemy.y][enemy.x] = '.'
                     units.remove( enemy )
-                    if not len(list(u for u in units if u.which==enemy.which)):
+                    if not any(u for u in units if u.which==enemy.which):
                         all_done = True
-                        print "**** DONE"
+                        if DEBUG:
+                            print( "**** DONE" )
 
     return rounds if all_done else rounds-1
 
-part = 1
+def part1( data, part ):
+    top = 4 if part==1 else 20
+    for i in range(3,top):
+        if DEBUG:
+            print( "ATP", i )
+        attack['E'] = i
+        grid,units = makegrid(data)
+        elfcount0 = sum(u.which=='E' for u in units)
+        rounds = do_battle(grid,units)
+        if DEBUG:
+            printgrid(grid)
+        elfcount1 = sum(u.which=='G' for u in units)
+        if elfcount0 == elfcount1:
+            break
+        elif DEBUG:
+            print( "Some elves died.", elfcount0, elfcount1 )
 
-for i in range(3,20):
-    print "ATP", i
-    attack['E'] = i
-    grid,units = makegrid(live)
-    elfcount0 = len(list(u for u in units if u.which=='E'))
-    rounds = do_battle()
-    printgrid(grid)
-    elfcount1 = len(list(u for u in units if u.which=='E'))
-    if elfcount0 == elfcount1:
-        break
-    else:
-        print "Some elves died.", elfcount0, elfcount1
-    if part==1 and i==3:
-        break
+    sumhp = sum(u.hp for u in units)
 
-sumx = 0
-for u in units:
-    print u
-    sumx += u.hp
-if any(u.which=='E' for u in units):
-    print "Elves won"
-else:
-    print "Goblins won"
-print rounds,sumx,rounds*sumx
+    if DEBUG:
+        for u in units:
+            print(u)
+        if any(u.which=='E' for u in units):
+            print( "Elves won" )
+        else:
+            print( "Goblins won" )
+        print( rounds,sumhp,rounds*sumx )
 
+    return rounds*sumhp
 
+print("Part 1:", part1(data,1))
+print("Part 2:", part1(data,2))

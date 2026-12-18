@@ -1,10 +1,11 @@
-
-#
-#
-#
-
 import sys
 import itertools
+
+TEST = 'test' in sys.argv
+DEBUG = 'debug' in sys.argv
+
+live = open("day19.txt").read()
+data = live.splitlines()
 
 def addr(a, b):
     return reg[a]+reg[b]
@@ -69,7 +70,7 @@ opcodes = {
 program = []
 pc = 0
 
-for ln in sys.stdin:
+for ln in data:
     if ln[0] == '#':
         pc = int(ln[4:])
     else:
@@ -83,20 +84,23 @@ for ln in sys.stdin:
 # Execute.
 
 for ln in program:
-    print ln
+    print( ln[0].__name__, ln[1:] )
 
-reg = [1,0,0,0,0,0]
-cycle = itertools.count()
-while reg[pc] < len(program):
-    c = cycle.next()
-    if c % 10000 == 0:
-        print '\r', c,
-    opc,r1,r2,r3 = program[reg[pc]]
-#    print opc,r1,r2,r3
-    reg[r3] = opc(r1,r2)
-    reg[pc] += 1
-    print pc, reg
+def part1( program, part ):
+    global reg
+    reg = [part-1,0,0,0,0,0]
+    cycle = itertools.count()
+    while reg[pc] < len(program):
+        c = next(cycle)
+        if c % 10000 == 0:
+            print(c, end='\r')
+        opc,r1,r2,r3 = program[reg[pc]]
+        reg[r3] = opc(r1,r2)
+        reg[pc] += 1
+        if DEBUG:
+            print( pc, reg )
+    return reg[0]
 
-print reg
-
+print( "Part 1:", part1(program,1))
+print( "Part 2:", part1(program,2))
 
