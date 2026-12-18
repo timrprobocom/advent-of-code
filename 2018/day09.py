@@ -1,3 +1,7 @@
+import sys
+
+TEST = 'test' in sys.argv
+DEBUG = 'debug' in sys.argv
 
 test = (
   (9, 25),
@@ -57,7 +61,9 @@ def process( npl, nmar ):
     
     return max(score)
 
-for t in test:
-    print t, process(*t)
-for t in live:
-    print t, process(*t)
+if TEST:
+    for t in test:
+        print( t, process(*t) )
+else:
+    print( "Part 1:", process(*live[0]) )
+    print( "Part 2:", process(*live[1]) )

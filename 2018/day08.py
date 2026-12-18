@@ -1,8 +1,16 @@
-test = "2 3 0 3 10 11 12 1 1 0 1 99 2 1 1 2"
-live = open('day08.txt').read()
+import sys
 
-data = list(int(k) for k in test.split())
-data = list(int(k) for k in live.split())
+TEST = 'test' in sys.argv
+DEBUG = 'debug' in sys.argv
+
+test = "2 3 0 3 10 11 12 1 1 0 1 99 2 1 1 2"
+
+if TEST:
+    data = test
+else:
+    data = open('day08.txt').read()
+
+data = list(int(k) for k in data.split())
 
 # count of child nodes
 # count of metadata
@@ -10,47 +18,50 @@ data = list(int(k) for k in live.split())
 # metadata
 
 summeta = 0
-def read(data):
+def part1(data):
     global summeta
     nch = data.pop(0)
     nmd = data.pop(0)
-    print nch, nmd
+    if DEBUG:
+        print( nch, nmd )
     for i in range(nch):
-        read(data)
-    
+        part1(data)
     for i in range(nmd):
         meta = data.pop(0)
         summeta += meta
+    return summeta
 
 
-#read(data)
-#print summeta
-
-
-def read2(data):
+def part2(data):
     nch = data.pop(0)
     nmd = data.pop(0)
-    print nch, nmd
+    if DEBUG:
+        print( nch, nmd )
     
-    nodevals = list(read2(data) for i in range(nch))
-    print nch, nmd, 'nodevals', nodevals
-    
+    nodevals = list(part2(data) for i in range(nch))
     metadata = data[:nmd]
     for i in range(nmd):
         data.pop(0)
-    print nch, nmd, 'metadata', metadata
+
+    if DEBUG:
+        print( nch, nmd, 'nodevals', nodevals )
+        print( nch, nmd, 'metadata', metadata )
 
     value = 0
     if nch:
-        print nch, nmd, 
+        if DEBUG:
+            print( nch, nmd, end='' )
         for i in metadata:
-            print i,
+            if DEBUG:
+                print( i, end='' )
             if i > 0 and i-1 < nch:
                 value += nodevals[i-1]
     else:
         value = sum(metadata)
 
-    print " == ", value
+    if DEBUG:
+        print( " == ", value )
     return value
 
-print read2(data)
+print( "Part 1:", part1(data[:]))
+print( "Part 2:", part2(data) )
