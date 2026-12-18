@@ -1,9 +1,12 @@
+import sys
+import itertools
 
 #
 # Topological sort.
 #
 
-import itertools
+DEBUG = 'debug' in sys.argv
+TEST = 'test' in sys.argv
 
 test = (
 'Step C must be finished before step A can begin.',
@@ -15,14 +18,24 @@ test = (
 'Step F must be finished before step E can begin.'
 )
 
-live = open('day07.txt').readlines()
+if TEST:
+    data = test
+    PENALTY = 0
+    WORKERS = 2
+else:
+    data = open('day07.txt').readlines()
+    PENALTY = 60
+    WORKERS = 5
 
 def pull(ln):
     parts = ln.split()
     return parts[1],parts[7]
 
+data = [pull(t) for t in data]
+
 class Node(object):
     def __init__(self, c):
+        self.data = c
         self.next = []
         self.prev = []
     def __repr__(self):
@@ -33,18 +46,8 @@ class Work(object):
         self.code = c
         self.time = PENALTY + ord(c) - 64
 
-#data = [pull(t) for t in test]
-#PENALTY = 0
-#WORKERS = 2
-data = [pull(t) for t in live]
-PENALTY = 60
-WORKERS = 5
-
-print data
-
 vals = set()
 for i in data:
-    print i
     vals.add( i[0] )
     vals.add( i[1] )
 
@@ -56,10 +59,10 @@ for left,right in data:
     graph[left].next.append( right )
     graph[right].prev.append( left )
 
-print graph
+if DEBUG:
+    print(graph)
 
 ready = set()
-inprogress = []
 
 # Remove a node from the nodes.
 
@@ -78,44 +81,52 @@ def findfirst():
             return k
     return None
 
-
-# Find ready nodes.
-
-for k,v in graph.items():
-    if not v.prev:
-        ready.add( k )
-
 # Move ready nodes to inprogress.
 
-def StartWork():
+def StartWork(inprogress):
     while len(inprogress) < WORKERS:
         nxt = findfirst()
         if nxt:
-            print "Starting ", nxt
+            if DEBUG:
+                print( "Starting ", nxt)
             ready.remove( nxt )
             inprogress.append( Work(nxt) )
         else:
             break
 
-StartWork()
-for i in itertools.count():
-    print "Time", i
+def part2(data):
+    global ready
+
+    # Find ready nodes.
+
+    for k,v in graph.items():
+        if not v.prev:
+            ready.add( k )
+
+    inprogress = []
+    StartWork(inprogress)
+    for i in itertools.count(1):
+        if DEBUG:
+            print( "Time", i)
 
 # If there is still work to do, do it.
 
-    if inprogress:
-        still = []
-        for n in inprogress:
-            n.time -= 1
-            print n.code, n.time
-            if n.time:
-                still.append( n )
-            else:
-                ready = ready.union( set( graph[n.code].next ) )
-                eliminate( n.code )
-        inprogress = still
+        if inprogress:
+            still = []
+            for n in inprogress:
+                n.time -= 1
+                if DEBUG:
+                    print( n.code, n.time)
+                if n.time:
+                    still.append( n )
+                else:
+                    ready |= set( graph[n.code].next )
+                    eliminate( n.code )
+            inprogress = still
 
-    StartWork()
-    if not ready and not inprogress:
-        break
+        StartWork(inprogress)
+        if not ready and not inprogress:
+            break
+    return i
 
+print("Part 2:", part2(data) )
