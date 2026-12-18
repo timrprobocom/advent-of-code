@@ -191,7 +191,7 @@ struct state_t {
     map<point_t,int>    m_size;
     deque<point_t>      m_todo;
     
-    void findUnblocked( Grid grid )
+    state_t( const Grid & grid )
     {
         // Find all the unblocked cells.
 
@@ -203,17 +203,14 @@ struct state_t {
         // Total number of cells to fix.
 
         n = m_cells.size();
-    }
 
-    void enumerateNeighbors( )
-    {
         for( auto & pt : m_cells )
         {
             m_allowed[pt].reserve(4);
             for( auto & delta : directions )
             {
                 point_t dxy = pt + delta;
-                if( contains(m_cells, dxy) )
+                if( between(0,dxy.x,WIDTH) && between(0,dxy.y,HEIGHT) && grid[dxy.y][dxy.x] != '#' )
                     m_allowed[pt].push_back( dxy );
             }
         }
@@ -276,14 +273,10 @@ struct state_t {
 
 long part2( Grid & grid )
 {
-    // Find all the unblocked cells.
+    // Find all the unblocked cells and
+    // enumerate the open cells surrounding each cell.
 
-    state_t state;
-    state.findUnblocked(grid);
-
-    // Enumerate the open cells surrounding each cell.
-
-    state.enumerateNeighbors();
+    state_t state( grid );
 
     // Enumerate the required connections for each cell.
     // Each path tracks its opposite endpoint and length.

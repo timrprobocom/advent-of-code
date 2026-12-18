@@ -8,7 +8,6 @@
 #include <cmath>
 #include <vector>
 #include <map>
-#include <set>
 #include <complex>
 #include <algorithm>
 #include <numeric>
@@ -93,7 +92,6 @@ Grid gaussian( const StringVector & data )
         }
 
         // Pick the first match to reduce again.
-        //
 
         string p;
         for( auto & kv : row )
