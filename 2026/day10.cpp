@@ -7,7 +7,6 @@
 #include <cmath>
 #include <vector>
 #include <map>
-#include <set>
 #include <queue>
 #include <algorithm>
 
@@ -56,31 +55,29 @@ point_t directions[4] = {point_t(0,1),point_t(1,0),point_t(0,-1),point_t(-1,0)};
 // walls. 
 
 struct grid_t {
+    vector<string>   m_grid;
     vector<point_t>  m_bots;
     vector<point_t>  m_tgts;
-    set<point_t>  m_walls;
     map<point_t,long>   m_distance;
 
     bool is_wall( const point_t & pt )
     {
-        return m_walls.find(pt) != m_walls.end();
+        return m_grid[pt.y][pt.x] == '#';
     }
 
     void parse( const string & data )
     {
-        vector<string> grid = split(data, "\n");
-        for( int y = 0; y < grid.size(); y++ )
+        m_grid = split(data, "\n");
+        for( int y = 0; y < m_grid.size(); y++ )
         {
-            for( int x = 0; x < grid[y].size(); x++ )
+            for( int x = 0; x < m_grid[y].size(); x++ )
             {
-                char col = grid[y][x];
+                char col = m_grid[y][x];
                 point_t pt(x,y);
                 if( col == '@' ) {
                     m_bots.push_back( pt );
                 } else if( col == 'S' ) {
                     m_tgts.push_back( pt );
-                } else if( col == '#' ) {
-                    m_walls.insert( pt );
                 }
             }
 	}

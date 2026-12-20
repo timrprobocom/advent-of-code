@@ -47,22 +47,26 @@ def translate(data):
                 grid.add((x,y))
     return grid
 
+def check(x,y):
+    return (x,y) in grid
+    # That ^^ is about 3x faster than this vv.
+    return x in range(W) and y in range(H) and data[y][x] == '#'
 
-def part1(data):
+def part1():
     count = 0
     for y in range(H):
         for x in range(W):
-            if (x,y) in data:
+            if check(x,y):
                 for d in range(1,min(W-x,H-y)):
-                    count += (x,y+d) in data and (x+d,y) in data and (x+d,y+d) in data
+                    count += check(x,y+d) and check(x+d,y) and check(x+d,y+d)
     return count
 
-def part2(data):
+def part2():
     count = 0
     # So, now we can have dx and dy differ.
     for y in range(H):
         for x in range(W):
-            if (x,y) not in data:
+            if data[y][x] != '#':
                 continue
             for dy in range(0, H-y):
                 for dx in range(1, W-x):
@@ -72,11 +76,11 @@ def part2(data):
                     dx1, dy1 = x+dx, y+dy
                     dx2, dy2 = x-dy, y+dx
                     dx3, dy3 = x+dx-dy, y+dx+dy
-                    count += (dx1,dy1) in data and (dx2,dy2) in data and (dx3,dy3) in data
+                    count += check(dx1,dy1) and check(dx2,dy2) and check(dx3,dy3)
     return count
     
 W = len(data[0])
 H = len(data)
 grid = translate(data)
-print("Part 1:", part1(grid))
-print("Part 2:", part2(grid))
+print("Part 1:", part1())
+print("Part 2:", part2())
