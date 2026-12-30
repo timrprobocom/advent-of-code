@@ -2,6 +2,8 @@ import sys
 from pprint import pprint
 from intcode import Program
 
+DEBUG = False
+
 # This has an awful lot of manual pre-processing.
 
 class Cell:
@@ -84,10 +86,9 @@ class Prog25(Program):
         self.moves = []
         self.items = []
         self.path_to_exit = []
-        self.processor = self.gather
         self.exiting = False
 
-        self.read_input = self.learn_input
+        self.read_input = self.move_input
 
     def manual_input(self):
         if not self.string:
@@ -111,8 +112,9 @@ class Prog25(Program):
                 exit(0)
             # We reach here at the end of the gathering phase.
             # Now we head straight to the exit.
-            print("Moving to exit!")
-            print(self.path_to_exit)
+            if DEBUG:
+                print("Moving to exit!")
+                print(self.path_to_exit)
             self.exiting = True
             for move in self.path_to_exit:
                 self.queue(move)
@@ -124,14 +126,14 @@ class Prog25(Program):
     def send_output(self,x):
         self.remember += chr(x)
         if self.remember[-3:] == "d?\n":
-            self.processor(self.remember)
+            self.gather(self.remember)
             self.remember= ""
 
     def gather(self,cmd):
-        if 'You take' in self.remember or self.exiting:
+        if DEBUG:
             print(self.remember)
+        if 'You take' in self.remember or self.exiting:
             return
-        print(self.remember)
         if self.read_input == self.manual_input:
             return
         lines = [l for l in self.remember.splitlines() if l]
@@ -159,28 +161,33 @@ class Prog25(Program):
                 cell.doors = order( cell.doors, self.moves[-1] )
             for item in cell.items:
                 if item in needs:
-                    print("Taking",item)
+                    if DEBUG:
+                        print("Taking",item)
                     self.queue('take '+item)
                     needs.remove(item)
             self.grid[name] = cell
-            pprint(self.grid)
+            if DEBUG:
+                pprint(self.grid)
         else:
             cell = self.grid[name]
 
         if cell.door < len(cell.doors):
             go = cell.doors[cell.door]
             cell.door += 1
-            print("Moving",go,"from",name)
             self.gothere = (go,name)
             self.moves.append( go )
             self.queue(go)
-            print(self.moves)
+            if DEBUG:
+                print("Moving",go,"from",name)
+                print(self.moves)
             
 
 real = list(eval(open('day25.txt').read()))
 pgm = Prog25(real)
+DEBUG = pgm.read_input != pgm.move_input
 pgm.run()
 
-print(pgm.remember)
+if DEBUG:
+    print(pgm.remember)
 s = [c for c in pgm.remember if c.isdigit()]
 print("Part 1:", ''.join(s))

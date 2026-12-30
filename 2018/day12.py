@@ -1,3 +1,8 @@
+import sys
+
+TEST = 'test' in sys.argv
+DEBUG = 'debug' in sys.argv
+
 test = "#..#.#..##......###...###"
 
 test1 = (
@@ -37,8 +42,12 @@ live1 = (
 ".##.."
 )
 
-data = "."*5 + live + "."*30
-data1 = live1
+if TEST:
+    data = test
+    data1 = test1
+else:
+    data = "."*5 + live + "."*30
+    data1 = live1
 
 def printsum( base ):
     sumx = 0
@@ -56,18 +65,18 @@ def generate( base, gen ):
             new += '.'
     return '..' + new + '....'
 
-print data
+print(data)
 
 last = printsum(data)
-print last
+print(last)
 for i in range(200):
     data = generate( data, data1)
-    print data
+    print(data)
     nxt = printsum(data)
-    print i+1, nxt, nxt-last
+    print( i+1, nxt, nxt-last )
     last = nxt
 
 # It repeats -- 78 more per iteration.
 
-print (50000000000-200) * 78 + nxt
+print( (50000000000-200) * 78 + nxt )
 
