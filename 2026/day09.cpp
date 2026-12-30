@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstring>
 #include <cmath>
+#include <array>
 #include <vector>
 #include <map>
 #include <set>

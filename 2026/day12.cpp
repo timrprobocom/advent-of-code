@@ -4,7 +4,7 @@
 #include <string>
 #include <cstdint>
 #include <cstring>
-#include <cmath>
+#include <climits>
 #include <vector>
 #include <map>
 #include <set>

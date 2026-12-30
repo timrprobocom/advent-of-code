@@ -48,21 +48,21 @@ directions = ((0,1),(1,0),(0,-1),(-1,0))
 class Grid:
     def __init__(self, grid):
         bots = []
-        tgts = set()
-        walls = set()
+        tgts = []
 
         for y,row in enumerate(grid):
             for x,ch in enumerate(row):
                 if ch == '@':
                     bots.append((x,y))
                 elif ch == 'S':
-                    tgts.add((x,y))
-                elif ch == '#':
-                    walls.add((x,y))
+                    tgts.append((x,y))
 
+        self.grid = grid
         self.bots = tuple(bots)
         self.tgts = tgts
-        self.walls = walls
+
+    def is_wall(self, pt):
+        return self.grid[pt[1]][pt[0]] == '#'
 
     # BFS.
 
@@ -77,7 +77,7 @@ class Grid:
                 pt = (bot[0]+d[0], bot[1]+d[1])
                 if pt in self.tgts:
                     return length
-                if pt not in seen and pt not in self.walls:
+                if pt not in seen and not self.is_wall(pt):
                     queue.append( (pt,length+1) )
         return -1
 
@@ -92,7 +92,7 @@ class Grid:
             bot, length = queue.pop(0)
             for d in directions:
                 pt = (bot[0]+d[0], bot[1]+d[1])
-                if pt not in dist and pt not in self.walls:
+                if pt not in dist and not self.is_wall(pt):
                     dist[pt] = length+1
                     queue.append( (pt, length+1) )
         return dist
@@ -115,7 +115,7 @@ class Grid:
 
         def step(bot,d):
             pt = (bot[0]+d[0], bot[1]+d[1])
-            return pt if pt not in self.walls else bot
+            return pt if not self.is_wall(pt) else bot
 
         dst = {}
         dst[self.bots] = 0
